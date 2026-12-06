@@ -1,0 +1,292 @@
+<UserControl x:Class="Kinetix.App.Features.Gallery.ModDetailView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:Kinetix.App.Controls"
+             xmlns:helpers="clr-namespace:Kinetix.App.Helpers">
+    <UserControl.Resources>
+        <helpers:BoolToVisibilityConverter x:Key="BoolToVis" />
+        <helpers:NullOrEmptyToVisibilityConverter x:Key="NullToVis" />
+    </UserControl.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="24" DataContext="{Binding Mod}" Visibility="{Binding Converter={StaticResource NullToVis}}">
+
+            <Button Style="{StaticResource GhostButtonStyle}"
+                    HorizontalAlignment="Left"
+                    Margin="0,0,0,16"
+                    Command="{Binding DataContext.GoBackCommand, RelativeSource={RelativeSource AncestorType=UserControl}}">
+                <StackPanel Orientation="Horizontal">
+                    <controls:LucideIcon IconKey="Icon.ArrowLeft" IconSize="16" StrokeBrush="{StaticResource TextSecondaryBrush}" />
+                    <TextBlock Text="Back" Margin="8,0,0,0" VerticalAlignment="Center" />
+                </StackPanel>
+            </Button>
+
+            <Border Style="{StaticResource PlasticPanelStyle}" Margin="0,0,0,20">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="320" />
+                        <ColumnDefinition Width="24" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <controls:ModThumbnail Grid.Column="0"
+                                           ThumbnailKey="{Binding ThumbnailKey}"
+                                           Width="320"
+                                           Height="180"
+                                           VerticalAlignment="Top" />
+
+                    <StackPanel Grid.Column="2">
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                            <Border Padding="8,3" CornerRadius="6" Background="{StaticResource SidebarBackgroundBrush}" BorderBrush="{StaticResource BorderBrushSubtle}" BorderThickness="1">
+                                <TextBlock Text="{Binding CategoryDisplay}" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" />
+                            </Border>
+                            <Border Margin="8,0,0,0" Padding="8,3" CornerRadius="6" Background="{StaticResource AccentMutedBgBrush}" BorderBrush="{StaticResource AccentBrush}" BorderThickness="1">
+                                <TextBlock Text="{Binding StatusBadgeText}" FontSize="11.5" Foreground="{StaticResource AccentSoftBrush}" />
+                            </Border>
+                            <Border Margin="8,0,0,0" Padding="8,3" CornerRadius="6" BorderThickness="1">
+                                <Border.Style>
+                                    <Style TargetType="Border">
+                                        <Setter Property="Background" Value="{StaticResource WarningMutedBgBrush}" />
+                                        <Setter Property="BorderBrush" Value="#5C441B" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsTrustedByKinetix}" Value="True">
+                                                <Setter Property="Background" Value="{StaticResource AccentMutedBgBrush}" />
+                                                <Setter Property="BorderBrush" Value="#53624A" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Border.Style>
+                                <StackPanel Orientation="Horizontal">
+                                    <controls:LucideIcon IconSize="12">
+                                        <controls:LucideIcon.Style>
+                                            <Style TargetType="controls:LucideIcon">
+                                                <Setter Property="IconKey" Value="Icon.ShieldAlert" />
+                                                <Setter Property="StrokeBrush" Value="{StaticResource WarningBrush}" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsTrustedByKinetix}" Value="True">
+                                                        <Setter Property="IconKey" Value="Icon.ShieldCheck" />
+                                                        <Setter Property="StrokeBrush" Value="{StaticResource AccentSoftBrush}" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </controls:LucideIcon.Style>
+                                    </controls:LucideIcon>
+                                    <TextBlock Text="{Binding TrustLabel}" Margin="5,0,0,0" FontSize="11.5" FontWeight="Medium">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Foreground" Value="{StaticResource WarningBrush}" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsTrustedByKinetix}" Value="True">
+                                                        <Setter Property="Foreground" Value="{StaticResource AccentSoftBrush}" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+
+                        <TextBlock Text="{Binding Name}" Style="{StaticResource PageTitleStyle}" FontSize="26" />
+                        <TextBlock Text="{Binding FullDescription}" Margin="0,10,0,16" Style="{StaticResource BodyTextStyle}" Foreground="{StaticResource TextSecondaryBrush}" />
+
+                        <WrapPanel Margin="0,0,0,16">
+                            <StackPanel Margin="0,0,28,8">
+                                <TextBlock Text="AUTHOR (SAMPLE)" Style="{StaticResource MutedLabelStyle}" />
+                                <TextBlock Text="{Binding Author}" Margin="0,3,0,0" Style="{StaticResource BodyTextStyle}" />
+                            </StackPanel>
+                            <StackPanel Margin="0,0,28,8">
+                                <TextBlock Text="VERSION" Style="{StaticResource MutedLabelStyle}" />
+                                <TextBlock Text="{Binding Version}" Margin="0,3,0,0" Style="{StaticResource MonoMetaStyle}" Foreground="{StaticResource TextPrimaryBrush}" />
+                            </StackPanel>
+                            <StackPanel Margin="0,0,28,8">
+                                <TextBlock Text="COMPATIBILITY" Style="{StaticResource MutedLabelStyle}" />
+                                <TextBlock Text="{Binding Compatibility}" Margin="0,3,0,0" Style="{StaticResource BodyTextStyle}" />
+                            </StackPanel>
+                            <StackPanel Margin="0,0,0,8">
+                                <TextBlock Text="PACKAGE SIZE" Style="{StaticResource MutedLabelStyle}" />
+                                <TextBlock Text="{Binding SimulatedSizeLabel}" Margin="0,3,0,0" Style="{StaticResource MonoMetaStyle}" />
+                            </StackPanel>
+                        </WrapPanel>
+
+                        <ProgressBar Visibility="{Binding IsDownloadingOrQueued, Converter={StaticResource BoolToVis}}"
+                                     Style="{StaticResource KinetixProgressBarStyle}"
+                                     Minimum="0"
+                                     Maximum="100"
+                                     Value="{Binding DownloadProgressPercent, Mode=OneWay}"
+                                     Margin="0,0,0,12" />
+
+                        <StackPanel Orientation="Horizontal">
+                            <Button Style="{StaticResource PrimaryButtonStyle}"
+                                    Content="Install"
+                                    Visibility="{Binding IsNotInstalled, Converter={StaticResource BoolToVis}}"
+                                    Command="{Binding DataContext.InstallCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+
+                            <Button Style="{StaticResource SecondaryButtonStyle}"
+                                    Content="Cancel"
+                                    Visibility="{Binding IsDownloadingOrQueued, Converter={StaticResource BoolToVis}}"
+                                    Command="{Binding DataContext.CancelDownloadCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+
+                            <StackPanel Orientation="Horizontal"
+                                        Visibility="{Binding IsInstalled, Converter={StaticResource BoolToVis}}">
+                                <Button Command="{Binding DataContext.ToggleEnabledCommand, RelativeSource={RelativeSource AncestorType=UserControl}}">
+                                    <Button.Style>
+                                        <Style BasedOn="{StaticResource PrimaryButtonStyle}" TargetType="Button">
+                                            <Setter Property="Content" Value="Enable" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsEnabled}" Value="True">
+                                                    <Setter Property="Content" Value="Disable" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Button.Style>
+                                </Button>
+                                <Button Style="{StaticResource SecondaryButtonStyle}"
+                                        Margin="10,0,0,0"
+                                        Content="Configure"
+                                        Command="{Binding DataContext.ConfigureCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                                <Button Style="{StaticResource DangerButtonStyle}"
+                                        Margin="10,0,0,0"
+                                        Content="Remove"
+                                        Command="{Binding DataContext.RemoveCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                            </StackPanel>
+
+                            <Button Style="{StaticResource GhostButtonStyle}"
+                                    Margin="10,0,0,0"
+                                    Content="Report Mod"
+                                    Command="{Binding DataContext.ReportModCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                        </StackPanel>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="16" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <Border Grid.Column="0" Style="{StaticResource PlasticPanelStyle}">
+                    <StackPanel>
+                        <TextBlock Text="Tier 1 Permissions &amp; Rollback" Style="{StaticResource SectionHeadingStyle}" Margin="0,0,0,12" />
+                        <ItemsControl ItemsSource="{Binding Permissions}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                        <controls:LucideIcon IconKey="Icon.ShieldCheck" IconSize="14" StrokeBrush="{StaticResource AccentSoftBrush}" />
+                                        <TextBlock Text="{Binding}" Margin="10,0,0,0" Style="{StaticResource SupportingTextStyle}" Foreground="{StaticResource TextPrimaryBrush}" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Text="Automatic rollback: Kinetix snapshots prior HKCU registry values in SQLite before applying changes and restores them when disabled or removed."
+                                   Margin="0,8,0,0"
+                                   Style="{StaticResource MutedLabelStyle}"
+                                   TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Column="2" Style="{StaticResource PlasticPanelStyle}">
+                    <StackPanel>
+                        <TextBlock Text="Community Rating &amp; Changelog" Style="{StaticResource SectionHeadingStyle}" Margin="0,0,0,12" />
+
+                        <Border Background="{StaticResource SidebarBackgroundBrush}"
+                                BorderBrush="{StaticResource BorderBrushSubtle}"
+                                BorderThickness="1"
+                                CornerRadius="8"
+                                Padding="12"
+                                Margin="0,0,0,14">
+                            <StackPanel>
+                                <DockPanel>
+                                    <TextBlock DockPanel.Dock="Right" Text="{Binding RatingDisplayText}" Style="{StaticResource MonoMetaStyle}" VerticalAlignment="Center" />
+                                    <StackPanel Orientation="Horizontal">
+                                        <Button Style="{StaticResource GhostButtonStyle}" Width="28" Height="28" Padding="0" Command="{Binding DataContext.RateCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="1">
+                                            <controls:LucideIcon IconKey="Icon.Star" IconSize="15">
+                                                <controls:LucideIcon.Style>
+                                                    <Style TargetType="controls:LucideIcon">
+                                                        <Setter Property="StrokeBrush" Value="{StaticResource TextMutedBrush}" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding Star1Active}" Value="True">
+                                                                <Setter Property="StrokeBrush" Value="{StaticResource AccentSoftBrush}" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </controls:LucideIcon.Style>
+                                            </controls:LucideIcon>
+                                        </Button>
+                                        <Button Style="{StaticResource GhostButtonStyle}" Width="28" Height="28" Padding="0" Command="{Binding DataContext.RateCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="2">
+                                            <controls:LucideIcon IconKey="Icon.Star" IconSize="15">
+                                                <controls:LucideIcon.Style>
+                                                    <Style TargetType="controls:LucideIcon">
+                                                        <Setter Property="StrokeBrush" Value="{StaticResource TextMutedBrush}" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding Star2Active}" Value="True">
+                                                                <Setter Property="StrokeBrush" Value="{StaticResource AccentSoftBrush}" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </controls:LucideIcon.Style>
+                                            </controls:LucideIcon>
+                                        </Button>
+                                        <Button Style="{StaticResource GhostButtonStyle}" Width="28" Height="28" Padding="0" Command="{Binding DataContext.RateCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="3">
+                                            <controls:LucideIcon IconKey="Icon.Star" IconSize="15">
+                                                <controls:LucideIcon.Style>
+                                                    <Style TargetType="controls:LucideIcon">
+                                                        <Setter Property="StrokeBrush" Value="{StaticResource TextMutedBrush}" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding Star3Active}" Value="True">
+                                                                <Setter Property="StrokeBrush" Value="{StaticResource AccentSoftBrush}" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </controls:LucideIcon.Style>
+                                            </controls:LucideIcon>
+                                        </Button>
+                                        <Button Style="{StaticResource GhostButtonStyle}" Width="28" Height="28" Padding="0" Command="{Binding DataContext.RateCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="4">
+                                            <controls:LucideIcon IconKey="Icon.Star" IconSize="15">
+                                                <controls:LucideIcon.Style>
+                                                    <Style TargetType="controls:LucideIcon">
+                                                        <Setter Property="StrokeBrush" Value="{StaticResource TextMutedBrush}" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding Star4Active}" Value="True">
+                                                                <Setter Property="StrokeBrush" Value="{StaticResource AccentSoftBrush}" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </controls:LucideIcon.Style>
+                                            </controls:LucideIcon>
+                                        </Button>
+                                        <Button Style="{StaticResource GhostButtonStyle}" Width="28" Height="28" Padding="0" Command="{Binding DataContext.RateCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="5">
+                                            <controls:LucideIcon IconKey="Icon.Star" IconSize="15">
+                                                <controls:LucideIcon.Style>
+                                                    <Style TargetType="controls:LucideIcon">
+                                                        <Setter Property="StrokeBrush" Value="{StaticResource TextMutedBrush}" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding Star5Active}" Value="True">
+                                                                <Setter Property="StrokeBrush" Value="{StaticResource AccentSoftBrush}" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </controls:LucideIcon.Style>
+                                            </controls:LucideIcon>
+                                        </Button>
+                                    </StackPanel>
+                                </DockPanel>
+                                <TextBlock Text="{Binding RatingEligibilityHint}" Margin="4,6,0,0" Style="{StaticResource MutedLabelStyle}" />
+                            </StackPanel>
+                        </Border>
+
+                        <ItemsControl ItemsSource="{Binding Changelog}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding}" Margin="0,0,0,8" Style="{StaticResource SupportingTextStyle}" Foreground="{StaticResource TextPrimaryBrush}" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

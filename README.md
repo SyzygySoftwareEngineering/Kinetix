@@ -1,0 +1,30 @@
+# Kinetix
+
+Kinetix is a Windows 10 customization app built with WPF and .NET 10. It provides a catalog of built-in mods, shows what each mod changes, and keeps records needed to undo supported changes.
+
+The app is still a beta. The download queue is simulated, app updates need a release source, and GitHub sign-in needs a public OAuth client ID with device flow enabled. Local accounts, ratings, and reports are stored on this computer.
+
+## Build
+
+On Windows with the .NET 10 SDK:
+
+```powershell
+dotnet build Kinetix.sln
+dotnet test Kinetix.sln
+dotnet publish src/Kinetix.App/Kinetix.App.csproj -c Release -r win-x64 --self-contained true -o publish/win-x64
+```
+
+The published app is `publish/win-x64/Kinetix.exe`. Build output is not tracked in Git.
+
+## Project layout
+
+- `src/Kinetix.App` — WPF interface and startup flow
+- `src/Kinetix.Core` — models, interfaces, and validation
+- `src/Kinetix.Infrastructure` — local storage and Windows integrations
+- `tests/Kinetix.Tests` — behavior and recovery tests
+- `docs/mockups` — website design concepts; these are images, not implemented pages
+
+## Current limits
+
+The built-in mods affect Windows settings and should be tested on a machine where changes can be restored. Kinetix records original values and attempts rollback when an operation fails. Abrupt termination and every Windows configuration have not been exhaustively tested.
+```

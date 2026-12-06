@@ -1,0 +1,238 @@
+<UserControl x:Class="Kinetix.App.Features.Settings.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:Kinetix.App.Controls"
+             xmlns:helpers="clr-namespace:Kinetix.App.Helpers">
+    <UserControl.Resources>
+        <helpers:NullOrEmptyToVisibilityConverter x:Key="NullToVis" />
+    </UserControl.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="24" MaxWidth="880" HorizontalAlignment="Left">
+            <TextBlock Text="Settings" Style="{StaticResource PageTitleStyle}" />
+            <TextBlock Text="Preferences persisted locally in SQLite."
+                       Margin="0,4,0,22"
+                       Style="{StaticResource PageSubtitleStyle}" />
+
+            <TextBlock Text="General" Style="{StaticResource SectionHeadingStyle}" Margin="0,0,0,10" />
+            <Border Style="{StaticResource PlasticPanelStyle}" Margin="0,0,0,20">
+                <StackPanel>
+                    <DockPanel Margin="0,0,0,16">
+                        <controls:PlasticToggleSwitch DockPanel.Dock="Right"
+                                                      VerticalAlignment="Center"
+                                                      AccessibleLabel="Launch Kinetix on startup"
+                                                      IsChecked="{Binding LaunchOnStartup, Mode=TwoWay}" />
+                        <StackPanel Margin="0,0,24,0">
+                            <TextBlock Text="Launch Kinetix on Windows startup" Style="{StaticResource CardTitleStyle}" />
+                            <TextBlock Text="Preference persisted locally. OS Run-key registration is deferred in this initial milestone."
+                                       Margin="0,3,0,0"
+                                       Style="{StaticResource SupportingTextStyle}" />
+                        </StackPanel>
+                    </DockPanel>
+
+                    <Separator Background="{StaticResource BorderBrushSubtle}" Margin="0,0,0,16" />
+
+                    <DockPanel Margin="0,0,0,16">
+                        <controls:PlasticToggleSwitch DockPanel.Dock="Right"
+                                                      VerticalAlignment="Center"
+                                                      AccessibleLabel="Confirm before removing a mod"
+                                                      IsChecked="{Binding ConfirmBeforeModRemoval, Mode=TwoWay}" />
+                        <StackPanel Margin="0,0,24,0">
+                            <TextBlock Text="Confirm before removing a mod" Style="{StaticResource CardTitleStyle}" />
+                            <TextBlock Text="Show a confirmation dialog before deleting a simulated mod from Installed Mods."
+                                       Margin="0,3,0,0"
+                                       Style="{StaticResource SupportingTextStyle}" />
+                        </StackPanel>
+                    </DockPanel>
+
+                    <Separator Background="{StaticResource BorderBrushSubtle}" Margin="0,0,0,16" />
+
+                    <DockPanel>
+                        <controls:PlasticToggleSwitch DockPanel.Dock="Right"
+                                                      VerticalAlignment="Center"
+                                                      AccessibleLabel="Check for app updates automatically"
+                                                      IsChecked="{Binding AutoCheckUpdates, Mode=TwoWay}" />
+                        <StackPanel Margin="0,0,24,0">
+                            <TextBlock Text="Check for app updates automatically" Style="{StaticResource CardTitleStyle}" />
+                            <TextBlock Text="Query the configured update provider during startup initialization."
+                                       Margin="0,3,0,0"
+                                       Style="{StaticResource SupportingTextStyle}" />
+                        </StackPanel>
+                    </DockPanel>
+                </StackPanel>
+            </Border>
+
+            <TextBlock Text="Downloads" Style="{StaticResource SectionHeadingStyle}" Margin="0,0,0,10" />
+            <Border Style="{StaticResource PlasticPanelStyle}" Margin="0,0,0,20">
+                <StackPanel>
+                    <TextBlock Text="Download staging directory" Style="{StaticResource CardTitleStyle}" />
+                    <TextBlock Text="Validated local path reserved for future mod package staging."
+                               Margin="0,3,0,10"
+                               Style="{StaticResource SupportingTextStyle}" />
+                    <Grid Margin="0,0,0,6">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="10" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBox Grid.Column="0"
+                                 Style="{StaticResource KinetixTextBoxStyle}"
+                                 FontFamily="{StaticResource JetBrainsMonoFont}"
+                                 FontSize="12"
+                                 Text="{Binding DownloadDirectory, UpdateSourceTrigger=PropertyChanged}" />
+                        <Button Grid.Column="2"
+                                Style="{StaticResource SecondaryButtonStyle}"
+                                Content="Browse..."
+                                Command="{Binding BrowseDownloadDirectoryCommand}" />
+                    </Grid>
+                    <TextBlock Text="{Binding PathValidationError}"
+                               Visibility="{Binding PathValidationError, Converter={StaticResource NullToVis}}"
+                               Foreground="#FCA5A5"
+                               FontSize="12"
+                               Margin="0,0,0,10" />
+
+                    <Separator Background="{StaticResource BorderBrushSubtle}" Margin="0,12,0,16" />
+
+                    <DockPanel Margin="0,0,0,16">
+                        <ComboBox DockPanel.Dock="Right"
+                                  Style="{StaticResource KinetixComboBoxStyle}"
+                                  Width="90"
+                                  ItemsSource="{Binding ConcurrentDownloadOptions}"
+                                  SelectedItem="{Binding MaxConcurrentDownloads}" />
+                        <StackPanel Margin="0,0,24,0">
+                            <TextBlock Text="Maximum concurrent downloads" Style="{StaticResource CardTitleStyle}" />
+                            <TextBlock Text="Controls how many simulated downloads run simultaneously in the queue."
+                                       Margin="0,3,0,0"
+                                       Style="{StaticResource SupportingTextStyle}" />
+                        </StackPanel>
+                    </DockPanel>
+
+                    <Separator Background="{StaticResource BorderBrushSubtle}" Margin="0,0,0,16" />
+
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right"
+                                Style="{StaticResource SecondaryButtonStyle}"
+                                Content="Clear Completed"
+                                Command="{Binding ClearCompletedDownloadsCommand}" />
+                        <StackPanel Margin="0,0,24,0">
+                            <TextBlock Text="Clear completed downloads" Style="{StaticResource CardTitleStyle}" />
+                            <TextBlock Text="Remove finished or cancelled entries from the current download queue panel."
+                                       Margin="0,3,0,0"
+                                       Style="{StaticResource SupportingTextStyle}" />
+                        </StackPanel>
+                    </DockPanel>
+                </StackPanel>
+            </Border>
+
+            <TextBlock Text="Interface" Style="{StaticResource SectionHeadingStyle}" Margin="0,0,0,10" />
+            <Border Style="{StaticResource PlasticPanelStyle}" Margin="0,0,0,20">
+                <StackPanel>
+                    <DockPanel Margin="0,0,0,16">
+                        <Border DockPanel.Dock="Right" Padding="10,5" CornerRadius="7" Background="#222222" BorderBrush="{StaticResource BorderBrushSubtle}" BorderThickness="1">
+                            <TextBlock Text="Dark Theme (Fixed)" Style="{StaticResource MonoMetaStyle}" />
+                        </Border>
+                        <StackPanel Margin="0,0,24,0">
+                            <TextBlock Text="Appearance" Style="{StaticResource CardTitleStyle}" />
+                            <TextBlock Text="Kinetix uses a dedicated industrial dark palette."
+                                       Margin="0,3,0,0"
+                                       Style="{StaticResource SupportingTextStyle}" />
+                        </StackPanel>
+                    </DockPanel>
+
+                    <Separator Background="{StaticResource BorderBrushSubtle}" Margin="0,0,0,16" />
+
+                    <DockPanel Margin="0,0,0,16">
+                        <controls:PlasticToggleSwitch DockPanel.Dock="Right"
+                                                      VerticalAlignment="Center"
+                                                      AccessibleLabel="Compact mode"
+                                                      IsChecked="{Binding CompactMode, Mode=TwoWay}" />
+                        <StackPanel Margin="0,0,24,0">
+                            <TextBlock Text="Compact mode" Style="{StaticResource CardTitleStyle}" />
+                            <TextBlock Text="Persists compact density preference across restarts."
+                                       Margin="0,3,0,0"
+                                       Style="{StaticResource SupportingTextStyle}" />
+                        </StackPanel>
+                    </DockPanel>
+
+                    <Separator Background="{StaticResource BorderBrushSubtle}" Margin="0,0,0,16" />
+
+                    <DockPanel>
+                        <controls:PlasticToggleSwitch DockPanel.Dock="Right"
+                                                      VerticalAlignment="Center"
+                                                      AccessibleLabel="Reduce motion"
+                                                      IsChecked="{Binding ReduceMotion, Mode=TwoWay}" />
+                        <StackPanel Margin="0,0,24,0">
+                            <TextBlock Text="Reduce motion" Style="{StaticResource CardTitleStyle}" />
+                            <TextBlock Text="Disables slide/fade transitions and switches toggles to instant updates."
+                                       Margin="0,3,0,0"
+                                       Style="{StaticResource SupportingTextStyle}" />
+                        </StackPanel>
+                    </DockPanel>
+                </StackPanel>
+            </Border>
+
+            <TextBlock Text="Account" Style="{StaticResource SectionHeadingStyle}" Margin="0,0,0,10" />
+            <Border Style="{StaticResource PlasticPanelStyle}" Margin="0,0,0,20">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right"
+                            Style="{StaticResource SecondaryButtonStyle}"
+                            Content="Sign Out"
+                            Command="{Binding SignOutCommand}" />
+                    <StackPanel>
+                        <TextBlock Text="{Binding AccountName}" Style="{StaticResource CardTitleStyle}" />
+                        <TextBlock Text="{Binding AccountEmail}" Margin="0,3,0,0" Style="{StaticResource MonoMetaStyle}" />
+                        <TextBlock Text="Local SQLite account (no cloud sync)." Margin="0,4,0,0" Style="{StaticResource MutedLabelStyle}" />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
+            <TextBlock Text="Advanced" Style="{StaticResource SectionHeadingStyle}" Margin="0,0,0,10" />
+            <Border Style="{StaticResource PlasticPanelStyle}">
+                <StackPanel>
+                    <DockPanel Margin="0,0,0,16">
+                        <Button DockPanel.Dock="Right"
+                                Style="{StaticResource SecondaryButtonStyle}"
+                                Content="Open Logs Folder"
+                                Command="{Binding OpenLogsFolderCommand}" />
+                        <StackPanel Margin="0,0,24,0">
+                            <TextBlock Text="Diagnostic logs" Style="{StaticResource CardTitleStyle}" />
+                            <TextBlock Text="Opens the rolling Serilog file directory in File Explorer."
+                                       Margin="0,3,0,0"
+                                       Style="{StaticResource SupportingTextStyle}" />
+                        </StackPanel>
+                    </DockPanel>
+
+                    <Separator Background="{StaticResource BorderBrushSubtle}" Margin="0,0,0,16" />
+
+                    <DockPanel Margin="0,0,0,16">
+                        <Button DockPanel.Dock="Right"
+                                Style="{StaticResource SecondaryButtonStyle}"
+                                Content="Export Diagnostics"
+                                Command="{Binding ExportDiagnosticsCommand}" />
+                        <StackPanel Margin="0,0,24,0">
+                            <TextBlock Text="Export sanitized diagnostic report" Style="{StaticResource CardTitleStyle}" />
+                            <TextBlock Text="Writes system info, preferences, and simulated mod IDs to JSON without emails, passwords, or session tokens."
+                                       Margin="0,3,0,0"
+                                       Style="{StaticResource SupportingTextStyle}" />
+                        </StackPanel>
+                    </DockPanel>
+
+                    <Separator Background="{StaticResource BorderBrushSubtle}" Margin="0,0,0,16" />
+
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right"
+                                Style="{StaticResource DangerButtonStyle}"
+                                Content="Reset Preferences"
+                                Command="{Binding ResetPreferencesCommand}" />
+                        <StackPanel Margin="0,0,24,0">
+                            <TextBlock Text="Reset local preferences" Style="{StaticResource CardTitleStyle}" />
+                            <TextBlock Text="Restores Kinetix settings to factory defaults after confirmation."
+                                       Margin="0,3,0,0"
+                                       Style="{StaticResource SupportingTextStyle}" />
+                        </StackPanel>
+                    </DockPanel>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

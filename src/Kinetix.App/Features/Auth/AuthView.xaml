@@ -1,0 +1,329 @@
+<UserControl x:Class="Kinetix.App.Features.Auth.AuthView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:Kinetix.App.Controls"
+             xmlns:helpers="clr-namespace:Kinetix.App.Helpers"
+             Background="{StaticResource AppBackgroundBrush}">
+    <UserControl.Resources>
+        <helpers:BoolToVisibilityConverter x:Key="BoolToVis" />
+        <helpers:BoolToVisibilityConverter x:Key="InvBoolToVis" Invert="True" />
+        <helpers:InverseBoolConverter x:Key="InvBool" />
+        <helpers:NullOrEmptyToVisibilityConverter x:Key="NullToVis" />
+    </UserControl.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <Border x:Name="AuthCard"
+                Width="480"
+                Margin="32"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                Style="{StaticResource PlasticPanelStyle}"
+                Padding="26"
+                Opacity="0">
+            <Border.RenderTransform>
+                <TranslateTransform Y="10" />
+            </Border.RenderTransform>
+
+            <StackPanel>
+
+                <DockPanel Margin="0,0,0,16">
+                    <Border DockPanel.Dock="Right"
+                            VerticalAlignment="Center"
+                            Padding="8,3"
+                            CornerRadius="6"
+                            Background="{StaticResource SidebarBackgroundBrush}"
+                            BorderBrush="{StaticResource BorderBrushSubtle}"
+                            BorderThickness="1">
+                        <TextBlock Text="v0.1-beta" Style="{StaticResource MonoMetaStyle}" Foreground="{StaticResource AccentSoftBrush}" />
+                    </Border>
+                    <StackPanel Orientation="Horizontal">
+                        <controls:KinetixLogo Size="32" />
+                        <TextBlock Text="Kinetix"
+                                   Margin="12,0,0,0"
+                                   VerticalAlignment="Center"
+                                   FontFamily="{StaticResource InterFont}"
+                                   FontSize="19"
+                                   FontWeight="SemiBold"
+                                   Foreground="{StaticResource TextPrimaryBrush}" />
+                    </StackPanel>
+                </DockPanel>
+
+                <TextBlock Text="{Binding HeadingText}"
+                           FontFamily="{StaticResource InterFont}"
+                           FontSize="22"
+                           FontWeight="SemiBold"
+                           Foreground="{StaticResource TextPrimaryBrush}" />
+                <TextBlock Text="{Binding SubtitleText}"
+                           Margin="0,5,0,16"
+                           Style="{StaticResource SupportingTextStyle}" />
+
+                <Button Style="{StaticResource PrimaryButtonStyle}"
+                        Height="40"
+                        Command="{Binding StartGitHubLoginCommand}">
+                    <StackPanel Orientation="Horizontal">
+                        <controls:LucideIcon IconKey="Icon.ShieldCheck" IconSize="16" StrokeBrush="#FFFFFF" />
+                        <TextBlock Text="Continue with GitHub" Margin="8,0,0,0" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+
+                <Border Visibility="{Binding IsGitHubDeviceFlowActive, Converter={StaticResource BoolToVis}}"
+                        Background="{StaticResource SidebarBackgroundBrush}"
+                        BorderBrush="{StaticResource AccentBrush}"
+                        BorderThickness="1"
+                        CornerRadius="10"
+                        Padding="14"
+                        Margin="0,10,0,0">
+                    <StackPanel>
+                        <TextBlock Text="Enter this code at github.com/login/device:" Style="{StaticResource SupportingTextStyle}" />
+                        <TextBlock Text="{Binding GitHubUserCode}"
+                                   Margin="0,8,0,8"
+                                   HorizontalAlignment="Center"
+                                   FontFamily="{StaticResource JetBrainsMonoFont}"
+                                   FontSize="24"
+                                   FontWeight="SemiBold"
+                                   Foreground="{StaticResource AccentSoftBrush}" />
+                        <TextBlock Text="{Binding GitHubStatusText}"
+                                   HorizontalAlignment="Center"
+                                   Style="{StaticResource MutedLabelStyle}"
+                                   Margin="0,0,0,10" />
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="8" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <Button Grid.Column="0"
+                                    Style="{StaticResource PrimaryButtonStyle}"
+                                    Height="34"
+                                    Content="Copy Code &amp; Open GitHub"
+                                    Command="{Binding CopyCodeAndOpenGitHubCommand}" />
+                            <Button Grid.Column="2"
+                                    Style="{StaticResource SecondaryButtonStyle}"
+                                    Height="34"
+                                    Content="Cancel"
+                                    Command="{Binding CancelGitHubLoginCommand}" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <Button Style="{StaticResource GhostButtonStyle}"
+                        Height="28"
+                        Margin="0,6,0,0"
+                        HorizontalAlignment="Left"
+                        Padding="4,0"
+                        Command="{Binding ToggleGitHubClientConfigCommand}">
+                    <StackPanel Orientation="Horizontal">
+                        <controls:LucideIcon IconKey="Icon.Sliders" IconSize="12" StrokeBrush="{StaticResource TextMutedBrush}" />
+                        <TextBlock Text="Configure GitHub OAuth Client ID" Margin="6,0,0,0" FontSize="11.5" Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+
+                <StackPanel Visibility="{Binding IsGitHubClientConfigExpanded, Converter={StaticResource BoolToVis}}" Margin="0,6,0,6">
+                    <TextBox Style="{StaticResource KinetixTextBoxStyle}"
+                             Height="36"
+                             FontFamily="{StaticResource JetBrainsMonoFont}"
+                             FontSize="12"
+                             Text="{Binding GitHubClientId, UpdateSourceTrigger=PropertyChanged}" />
+                    <TextBlock Text="Paste your public GitHub OAuth App Client ID (Device Flow enabled, no secret needed) or set KINETIX_GITHUB_CLIENT_ID."
+                               Margin="0,4,0,0"
+                               Style="{StaticResource MutedLabelStyle}"
+                               TextWrapping="Wrap" />
+                </StackPanel>
+
+                <Button Style="{StaticResource SecondaryButtonStyle}" Height="42" Margin="0,12,0,18" Content="Continue as guest" Command="{Binding ContinueAsGuestCommand}" />
+                <Expander Header="Use a local account" Foreground="{StaticResource TextSecondaryBrush}" IsExpanded="False"><StackPanel Margin="0,16,0,0">
+                <Border Background="#222222"
+                        BorderBrush="{StaticResource BorderBrushSubtle}"
+                        BorderThickness="1"
+                        CornerRadius="10"
+                        Padding="4"
+                        Margin="0,0,0,14">
+                    <Grid x:Name="AuthTabGrid">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <Border x:Name="AuthTabSlider"
+                                Grid.Column="0"
+                                Height="32"
+                                CornerRadius="7"
+                                Background="#333333"
+                                BorderBrush="{StaticResource BorderBrushSubtle}"
+                                BorderThickness="1"
+                                IsHitTestVisible="False">
+                            <Border.RenderTransform>
+                                <TranslateTransform x:Name="AuthTabSliderTransform" X="0" />
+                            </Border.RenderTransform>
+                        </Border>
+
+                        <RadioButton Grid.Column="0"
+                                     Content="Sign In"
+                                     IsChecked="{Binding IsRegisterMode, Converter={StaticResource InvBool}, Mode=OneWay}"
+                                     Command="{Binding SwitchToLoginCommand}"
+                                     GroupName="AuthMode">
+                            <RadioButton.Style>
+                                <Style TargetType="RadioButton">
+                                    <Setter Property="Height" Value="32" />
+                                    <Setter Property="FontFamily" Value="{StaticResource InterFont}" />
+                                    <Setter Property="FontSize" Value="13" />
+                                    <Setter Property="FontWeight" Value="Medium" />
+                                    <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}" />
+                                    <Setter Property="Cursor" Value="Hand" />
+                                    <Setter Property="Template">
+                                        <Setter.Value>
+                                            <ControlTemplate TargetType="RadioButton">
+                                                <Border Background="Transparent" CornerRadius="7">
+                                                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                </Border>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsChecked" Value="True">
+                                                        <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
+                                                        <Setter Property="FontWeight" Value="SemiBold" />
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Setter.Value>
+                                    </Setter>
+                                </Style>
+                            </RadioButton.Style>
+                        </RadioButton>
+
+                        <RadioButton Grid.Column="1"
+                                     Content="Register"
+                                     IsChecked="{Binding IsRegisterMode, Mode=OneWay}"
+                                     Command="{Binding SwitchToRegisterCommand}"
+                                     GroupName="AuthMode">
+                            <RadioButton.Style>
+                                <Style TargetType="RadioButton">
+                                    <Setter Property="Height" Value="32" />
+                                    <Setter Property="FontFamily" Value="{StaticResource InterFont}" />
+                                    <Setter Property="FontSize" Value="13" />
+                                    <Setter Property="FontWeight" Value="Medium" />
+                                    <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}" />
+                                    <Setter Property="Cursor" Value="Hand" />
+                                    <Setter Property="Template">
+                                        <Setter.Value>
+                                            <ControlTemplate TargetType="RadioButton">
+                                                <Border Background="Transparent" CornerRadius="7">
+                                                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                </Border>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsChecked" Value="True">
+                                                        <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
+                                                        <Setter Property="FontWeight" Value="SemiBold" />
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Setter.Value>
+                                    </Setter>
+                                </Style>
+                            </RadioButton.Style>
+                        </RadioButton>
+                    </Grid>
+                </Border>
+
+                <StackPanel Visibility="{Binding IsRegisterMode, Converter={StaticResource BoolToVis}}" Margin="0,0,0,10">
+                    <TextBlock Text="Display Name" Style="{StaticResource MutedLabelStyle}" Margin="0,0,0,5" />
+                    <TextBox Style="{StaticResource KinetixTextBoxStyle}"
+                             Height="38"
+                             Text="{Binding DisplayName, UpdateSourceTrigger=PropertyChanged}" />
+                </StackPanel>
+
+                <StackPanel Margin="0,0,0,10">
+                    <TextBlock Text="Email" Style="{StaticResource MutedLabelStyle}" Margin="0,0,0,5" />
+                    <TextBox x:Name="EmailInput"
+                             Style="{StaticResource KinetixTextBoxStyle}"
+                             Height="38"
+                             Text="{Binding Email, UpdateSourceTrigger=PropertyChanged}"
+                             KeyDown="OnInputKeyDown" />
+                </StackPanel>
+
+                <StackPanel Margin="0,0,0,10">
+                    <TextBlock Text="Password" Style="{StaticResource MutedLabelStyle}" Margin="0,0,0,5" />
+                    <Grid>
+                        <PasswordBox x:Name="PasswordInput"
+                                     Style="{StaticResource KinetixPasswordBoxStyle}"
+                                     Height="38"
+                                     Padding="12,0,42,0"
+                                     Visibility="{Binding IsPasswordVisible, Converter={StaticResource InvBoolToVis}}"
+                                     PasswordChanged="OnPasswordChanged"
+                                     KeyDown="OnInputKeyDown" />
+                        <TextBox Style="{StaticResource KinetixTextBoxStyle}"
+                                 Height="38"
+                                 Padding="12,0,42,0"
+                                 Text="{Binding Password, UpdateSourceTrigger=PropertyChanged}"
+                                 Visibility="{Binding IsPasswordVisible, Converter={StaticResource BoolToVis}}"
+                                 KeyDown="OnInputKeyDown" />
+                        <Button Style="{StaticResource GhostButtonStyle}"
+                                Width="32"
+                                Height="32"
+                                Padding="0"
+                                HorizontalAlignment="Right"
+                                VerticalAlignment="Center"
+                                Margin="0,0,4,0"
+                                ToolTip="Show or hide password"
+                                Command="{Binding TogglePasswordVisibilityCommand}">
+                            <controls:LucideIcon IconKey="Icon.Eye"
+                                                 IconSize="16"
+                                                 StrokeBrush="{StaticResource TextSecondaryBrush}" />
+                        </Button>
+                    </Grid>
+                </StackPanel>
+
+                <StackPanel Visibility="{Binding IsRegisterMode, Converter={StaticResource BoolToVis}}" Margin="0,0,0,10">
+                    <TextBlock Text="Confirm Password" Style="{StaticResource MutedLabelStyle}" Margin="0,0,0,5" />
+                    <PasswordBox x:Name="ConfirmPasswordInput"
+                                 Style="{StaticResource KinetixPasswordBoxStyle}"
+                                 Height="38"
+                                 Visibility="{Binding IsPasswordVisible, Converter={StaticResource InvBoolToVis}}"
+                                 PasswordChanged="OnConfirmPasswordChanged"
+                                 KeyDown="OnInputKeyDown" />
+                    <TextBox Style="{StaticResource KinetixTextBoxStyle}"
+                             Height="38"
+                             Text="{Binding ConfirmPassword, UpdateSourceTrigger=PropertyChanged}"
+                             Visibility="{Binding IsPasswordVisible, Converter={StaticResource BoolToVis}}"
+                             KeyDown="OnInputKeyDown" />
+                </StackPanel>
+
+                <Border Visibility="{Binding ErrorMessage, Converter={StaticResource NullToVis}}"
+                        Background="{StaticResource ErrorMutedBgBrush}"
+                        BorderBrush="#5C282E"
+                        BorderThickness="1"
+                        CornerRadius="8"
+                        Padding="12,10"
+                        Margin="0,4,0,10">
+                    <TextBlock Text="{Binding ErrorMessage}"
+                               FontFamily="{StaticResource InterFont}"
+                               FontSize="12.5"
+                               Foreground="#FCA5A5"
+                               TextWrapping="Wrap" />
+                </Border>
+
+                <Grid Margin="0,4,0,12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="10" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Button Grid.Column="0"
+                            Style="{StaticResource SecondaryButtonStyle}"
+                            Height="38"
+                            Content="{Binding PrimaryActionText}"
+                            Command="{Binding SubmitCommand}" />
+                    <Button Grid.Column="2"
+                            Style="{StaticResource SecondaryButtonStyle}"
+                            Height="38"
+                            Content="Continue as Guest"
+                            Command="{Binding ContinueAsGuestCommand}" />
+                </Grid>
+
+                </StackPanel></Expander>
+                <TextBlock Text="Ratings and reports are saved on this computer."
+                           Style="{StaticResource SupportingTextStyle}"
+                           FontSize="11.5"
+                           Foreground="{StaticResource TextMutedBrush}" />
+            </StackPanel>
+        </Border>
+    </ScrollViewer>
+</UserControl>

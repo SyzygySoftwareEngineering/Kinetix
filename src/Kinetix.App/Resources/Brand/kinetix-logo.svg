@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" fill="none">
+  <rect width="256" height="256" rx="52" fill="#0E1014"/>
+  <rect x="4" y="4" width="248" height="248" rx="48" stroke="#2A2F3A" stroke-width="2"/>
+  <!-- Top-left graphite pane -->
+  <path d="M54 66 L118 56 L118 122 L54 126 Z" fill="#2A2F3A" stroke="#3B4252" stroke-width="2"/>
+  <!-- Bottom-left graphite pane -->
+  <path d="M54 134 L118 130 L118 196 L54 186 Z" fill="#232833" stroke="#343B49" stroke-width="2"/>
+  <!-- Bottom-right graphite pane -->
+  <path d="M128 130 L200 126 L200 206 L128 197 Z" fill="#2A2F3A" stroke="#3B4252" stroke-width="2"/>
+  <!-- Top-right detached cobalt pane -->
+  <path d="M138 42 L212 31 L212 108 L138 113 Z" fill="#3B82F6" stroke="#60A5FA" stroke-width="2"/>
+</svg>

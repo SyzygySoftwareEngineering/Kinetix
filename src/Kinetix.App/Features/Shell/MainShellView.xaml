@@ -1,0 +1,488 @@
+<UserControl x:Class="Kinetix.App.Features.Shell.MainShellView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:Kinetix.App.Controls"
+             xmlns:helpers="clr-namespace:Kinetix.App.Helpers"
+             xmlns:models="clr-namespace:Kinetix.Core.Models;assembly=Kinetix.Core"
+             xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework">
+    <UserControl.Resources>
+        <helpers:BoolToVisibilityConverter x:Key="BoolToVis" /><helpers:BoolToVisibilityConverter x:Key="InvBoolToVis" Invert="True" />
+        <helpers:NullOrEmptyToVisibilityConverter x:Key="NullToVis" />
+        <helpers:EqualityToBoolConverter x:Key="EqToBool" />
+
+        <Style x:Key="SidebarNavButtonStyle" TargetType="RadioButton">
+            <Setter Property="Height" Value="42" />
+            <Setter Property="Margin" Value="0,0,0,4" />
+            <Setter Property="Padding" Value="14,0,12,0" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Foreground" Value="#B8B8B8" />
+            <Setter Property="Tag" Value="{StaticResource TextMutedBrush}" />
+            <Setter Property="FontFamily" Value="{StaticResource InterFont}" />
+            <Setter Property="FontSize" Value="13.5" />
+            <Setter Property="FontWeight" Value="Medium" />
+            <Setter Property="FocusVisualStyle" Value="{StaticResource KinetixFocusVisual}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="NavBg"
+                                Background="Transparent"
+                                CornerRadius="8"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <MultiTrigger>
+                                <MultiTrigger.Conditions>
+                                    <Condition Property="IsMouseOver" Value="True" />
+                                    <Condition Property="IsChecked" Value="False" />
+                                </MultiTrigger.Conditions>
+                                <Setter TargetName="NavBg" Property="Background" Value="#292929" />
+                                <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
+                                <Setter Property="Tag" Value="{StaticResource TextSecondaryBrush}" />
+                            </MultiTrigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
+                                <Setter Property="Tag" Value="{StaticResource AccentBrush}" />
+                                <Setter Property="FontWeight" Value="SemiBold" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid x:Name="ShellLayout" Background="{StaticResource AppBackgroundBrush}">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition x:Name="SidebarColumn" Width="232" MinWidth="210" MaxWidth="330" />
+            <ColumnDefinition Width="8" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <Border Grid.Column="0"
+                Background="{StaticResource SidebarBackgroundBrush}"
+                BorderBrush="{StaticResource BorderBrushSubtle}"
+                BorderThickness="0,0,1,0">
+            <Grid Margin="14,16,14,16">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="4,0,0,22">
+                    <controls:KinetixLogo Size="28" />
+                    <TextBlock Text="Kinetix"
+                               Margin="10,0,0,0"
+                               VerticalAlignment="Center"
+                               FontFamily="{StaticResource InterFont}"
+                               FontSize="17"
+                               FontWeight="SemiBold"
+                               Foreground="{StaticResource TextPrimaryBrush}" />
+                </StackPanel>
+
+                <Grid x:Name="NavContainer" Grid.Row="1">
+
+                    <Border x:Name="ActiveNavPill"
+                            Height="42"
+                            VerticalAlignment="Top"
+                            CornerRadius="8"
+                            Background="#333333"
+                            BorderBrush="{StaticResource BorderBrushSubtle}"
+                            BorderThickness="1"
+                            IsHitTestVisible="False">
+                        <Border.RenderTransform>
+                            <TranslateTransform x:Name="ActiveNavPillTransform" Y="0" />
+                        </Border.RenderTransform>
+                    </Border>
+
+                    <Border x:Name="ActiveBlueIndicator"
+                            Width="3"
+                            Height="20"
+                            CornerRadius="1.5"
+                            HorizontalAlignment="Left"
+                            VerticalAlignment="Top"
+                            Margin="0,11,0,0"
+                            Background="{StaticResource AccentBrush}"
+                            IsHitTestVisible="False">
+                        <Border.RenderTransform>
+                            <TranslateTransform x:Name="ActiveBlueIndicatorTransform" Y="0" />
+                        </Border.RenderTransform>
+                    </Border>
+
+                    <StackPanel>
+                        <RadioButton x:Name="NavOverview"
+                                     GroupName="MainNav"
+                                     Style="{StaticResource SidebarNavButtonStyle}"
+                                     IsChecked="{Binding CurrentRoute, Converter={StaticResource EqToBool}, ConverterParameter=Overview, Mode=OneWay}"
+                                     Command="{Binding NavigateCommand}"
+                                     CommandParameter="{x:Static models:AppRoute.Overview}">
+                            <StackPanel Orientation="Horizontal">
+                                <controls:LucideIcon IconKey="Icon.LayoutDashboard" IconSize="18" StrokeBrush="{Binding Tag, RelativeSource={RelativeSource AncestorType=RadioButton}}" />
+                                <TextBlock Text="Overview" Margin="12,0,0,0" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </RadioButton>
+
+                        <RadioButton x:Name="NavGallery"
+                                     GroupName="MainNav"
+                                     Style="{StaticResource SidebarNavButtonStyle}"
+                                     IsChecked="{Binding CurrentRoute, Converter={StaticResource EqToBool}, ConverterParameter=Gallery, Mode=OneWay}"
+                                     Command="{Binding NavigateCommand}"
+                                     CommandParameter="{x:Static models:AppRoute.Gallery}">
+                            <StackPanel Orientation="Horizontal">
+                                <controls:LucideIcon IconKey="Icon.Grid2x2" IconSize="18" StrokeBrush="{Binding Tag, RelativeSource={RelativeSource AncestorType=RadioButton}}" />
+                                <TextBlock Text="Gallery" Margin="12,0,0,0" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </RadioButton>
+
+                        <RadioButton x:Name="NavInstalled"
+                                     GroupName="MainNav"
+                                     Style="{StaticResource SidebarNavButtonStyle}"
+                                     IsChecked="{Binding CurrentRoute, Converter={StaticResource EqToBool}, ConverterParameter=InstalledMods, Mode=OneWay}"
+                                     Command="{Binding NavigateCommand}"
+                                     CommandParameter="{x:Static models:AppRoute.InstalledMods}">
+                            <StackPanel Orientation="Horizontal">
+                                <controls:LucideIcon IconKey="Icon.Puzzle" IconSize="18" StrokeBrush="{Binding Tag, RelativeSource={RelativeSource AncestorType=RadioButton}}" />
+                                <TextBlock Text="Installed Mods" Margin="12,0,0,0" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </RadioButton>
+
+                        <RadioButton x:Name="NavUpdates"
+                                     GroupName="MainNav"
+                                     Style="{StaticResource SidebarNavButtonStyle}"
+                                     IsChecked="{Binding CurrentRoute, Converter={StaticResource EqToBool}, ConverterParameter=Updates, Mode=OneWay}"
+                                     Command="{Binding NavigateCommand}"
+                                     CommandParameter="{x:Static models:AppRoute.Updates}">
+                            <DockPanel HorizontalAlignment="Stretch" LastChildFill="True">
+                                <Border DockPanel.Dock="Right"
+                                        Visibility="{Binding HasUpdateBadge, Converter={StaticResource BoolToVis}}"
+                                        Width="20"
+                                        Height="20"
+                                        CornerRadius="10"
+                                        Background="{StaticResource AccentBrush}"
+                                        VerticalAlignment="Center">
+                                    <TextBlock Text="1"
+                                               FontSize="11"
+                                               FontWeight="SemiBold"
+                                               Foreground="#FFFFFF"
+                                               HorizontalAlignment="Center"
+                                               VerticalAlignment="Center" />
+                                </Border>
+                                <StackPanel Orientation="Horizontal">
+                                    <controls:LucideIcon IconKey="Icon.RefreshCw" IconSize="18" StrokeBrush="{Binding Tag, RelativeSource={RelativeSource AncestorType=RadioButton}}" />
+                                    <TextBlock Text="Updates" Margin="12,0,0,0" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </DockPanel>
+                        </RadioButton>
+
+                        <Separator Background="{StaticResource BorderBrushSubtle}" Margin="4,12,4,12" />
+
+                        <RadioButton x:Name="NavSettings"
+                                     GroupName="MainNav"
+                                     Style="{StaticResource SidebarNavButtonStyle}"
+                                     IsChecked="{Binding CurrentRoute, Converter={StaticResource EqToBool}, ConverterParameter=Settings, Mode=OneWay}"
+                                     Command="{Binding NavigateCommand}"
+                                     CommandParameter="{x:Static models:AppRoute.Settings}">
+                            <StackPanel Orientation="Horizontal">
+                                <controls:LucideIcon IconKey="Icon.Settings" IconSize="18" StrokeBrush="{Binding Tag, RelativeSource={RelativeSource AncestorType=RadioButton}}" />
+                                <TextBlock Text="Settings" Margin="12,0,0,0" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </RadioButton>
+
+                        <RadioButton x:Name="NavAbout"
+                                     GroupName="MainNav"
+                                     Style="{StaticResource SidebarNavButtonStyle}"
+                                     IsChecked="{Binding CurrentRoute, Converter={StaticResource EqToBool}, ConverterParameter=About, Mode=OneWay}"
+                                     Command="{Binding NavigateCommand}"
+                                     CommandParameter="{x:Static models:AppRoute.About}">
+                            <StackPanel Orientation="Horizontal">
+                                <controls:LucideIcon IconKey="Icon.Info" IconSize="18" StrokeBrush="{Binding Tag, RelativeSource={RelativeSource AncestorType=RadioButton}}" />
+                                <TextBlock Text="About" Margin="12,0,0,0" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </RadioButton>
+                    </StackPanel>
+                </Grid>
+
+                <StackPanel Grid.Row="2">
+
+                    <Border Visibility="{Binding HasActiveDownload, Converter={StaticResource BoolToVis}}"
+                            Style="{StaticResource PlasticCardStyle}"
+                            Padding="12"
+                            Margin="0,0,0,10"
+                            Cursor="Hand"
+                            MouseLeftButtonUp="OnDownloadCardClick">
+                        <StackPanel>
+                            <DockPanel>
+                                <Button DockPanel.Dock="Right"
+                                        Style="{StaticResource GhostButtonStyle}"
+                                        Width="24"
+                                        Height="24"
+                                        Padding="0"
+                                        ToolTip="Cancel download"
+                                        Command="{Binding CancelActiveDownloadCommand}">
+                                    <controls:LucideIcon IconKey="Icon.X" IconSize="13" StrokeBrush="{StaticResource TextSecondaryBrush}" />
+                                </Button>
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <controls:LucideIcon IconKey="Icon.Download" IconSize="14" StrokeBrush="{StaticResource AccentSoftBrush}" />
+                                    <TextBlock Text="Downloading..."
+                                               Margin="6,0,0,0"
+                                               FontSize="11.5"
+                                               FontWeight="SemiBold"
+                                               Foreground="{StaticResource TextPrimaryBrush}" />
+                                </StackPanel>
+                            </DockPanel>
+                            <TextBlock Text="{Binding ActiveDownloadName}"
+                                       Margin="0,4,0,6"
+                                       Style="{StaticResource SupportingTextStyle}"
+                                       FontSize="12"
+                                       TextTrimming="CharacterEllipsis" />
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <ProgressBar Grid.Column="0"
+                                             Style="{StaticResource KinetixProgressBarStyle}"
+                                             Minimum="0"
+                                             Maximum="100"
+                                             Value="{Binding ActiveDownloadPercent, Mode=OneWay}"
+                                             VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="1"
+                                           Margin="8,0,0,0"
+                                           Text="{Binding ActiveDownloadPercent, StringFormat={}{0:F0}%}"
+                                           Style="{StaticResource MonoMetaStyle}" />
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <Button Visibility="{Binding ShowSidebarUpdateButton, Converter={StaticResource BoolToVis}}"
+                            Style="{StaticResource PrimaryButtonStyle}"
+                            Height="36"
+                            Margin="0,0,0,10"
+                            Command="{Binding TriggerSidebarUpdateCommand}">
+                        <StackPanel Orientation="Horizontal">
+                            <controls:LucideIcon IconKey="Icon.Download" IconSize="15" StrokeBrush="#FFFFFF" />
+                            <TextBlock Text="{Binding AvailableUpdateVersionLabel}" Margin="8,0,0,0" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+
+                    <Button Style="{StaticResource GhostButtonStyle}"
+                            Height="60"
+                            Padding="8,0"
+                            HorizontalContentAlignment="Stretch"
+                            ToolTip="Open account"
+                            Command="{Binding OpenAccountDialogCommand}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <Border Grid.Column="0" Width="36" Height="36" CornerRadius="18"
+                                    Background="{StaticResource SurfaceHoverBrush}" BorderBrush="{StaticResource BorderHighlightBrush}" BorderThickness="1">
+                                <TextBlock Text="{Binding AccountInitial}" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" />
+                            </Border>
+                            <StackPanel Grid.Column="1" Margin="10,0,4,0" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding AccountDisplayName}" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis" />
+                                <TextBlock Text="Manage account" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" />
+                            </StackPanel>
+                            <controls:LucideIcon Grid.Column="2" IconKey="Icon.ChevronRight" IconSize="14" StrokeBrush="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                        </Grid>
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <Thumb Grid.Column="1" x:Name="SidebarGrip" Cursor="SizeWE"
+               Background="Transparent" ToolTip="Drag to resize navigation"
+               DragDelta="OnSidebarDragDelta" DragCompleted="OnSidebarDragCompleted"
+               shell:WindowChrome.IsHitTestVisibleInChrome="True">
+            <Thumb.Template>
+                <ControlTemplate TargetType="Thumb">
+                    <Grid Background="Transparent">
+                        <Border x:Name="GripLine" Width="2" HorizontalAlignment="Center"
+                                Background="{StaticResource BorderBrushSubtle}" />
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="GripLine" Property="Background" Value="{StaticResource AccentBrush}" />
+                            <Setter TargetName="GripLine" Property="Width" Value="3" />
+                        </Trigger>
+                        <Trigger Property="IsDragging" Value="True">
+                            <Setter TargetName="GripLine" Property="Background" Value="{StaticResource AccentBrush}" />
+                            <Setter TargetName="GripLine" Property="Width" Value="3" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Thumb.Template>
+        </Thumb>
+
+        <Grid Grid.Column="2">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="56" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <Border Grid.Row="0"
+                    shell:WindowChrome.IsHitTestVisibleInChrome="True"
+                    Background="{StaticResource AppBackgroundBrush}"
+                    BorderBrush="{StaticResource BorderBrushSubtle}"
+                    BorderThickness="0,0,0,1"
+                    Padding="24,0">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Left">
+                    <Grid MaxWidth="460" Width="400" VerticalAlignment="Center">
+                        <TextBox x:Name="SearchBox"
+                                 Style="{StaticResource KinetixTextBoxStyle}"
+                                 Height="40"
+                                 Padding="38,0,66,0"
+                                 Text="{Binding GlobalSearchQuery, UpdateSourceTrigger=PropertyChanged}" />
+
+                        <controls:LucideIcon IconKey="Icon.Search"
+                                             IconSize="16"
+                                             Margin="12,0,0,0"
+                                             HorizontalAlignment="Left"
+                                             VerticalAlignment="Center"
+                                             StrokeBrush="{StaticResource TextMutedBrush}" />
+
+                        <TextBlock Text="Search mods..."
+                                   Margin="38,0,0,0"
+                                   VerticalAlignment="Center"
+                                   IsHitTestVisible="False"
+                                   FontFamily="{StaticResource InterFont}"
+                                   FontSize="13"
+                                   Foreground="{StaticResource TextMutedBrush}">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Text, ElementName=SearchBox}" Value="">
+                                            <Setter Property="Visibility" Value="Visible" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,8,0">
+                            <Border Padding="6,2"
+                                    CornerRadius="5"
+                                    Background="{StaticResource SurfaceBrush}"
+                                    BorderBrush="{StaticResource BorderBrushSubtle}"
+                                    BorderThickness="1"
+                                    IsHitTestVisible="False">
+                                <Border.Style>
+                                    <Style TargetType="Border">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Text, ElementName=SearchBox}" Value="">
+                                                <Setter Property="Visibility" Value="Visible" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Border.Style>
+                                <TextBlock Text="Ctrl+K" FontFamily="{StaticResource JetBrainsMonoFont}" FontSize="10.5" Foreground="{StaticResource TextMutedBrush}" />
+                            </Border>
+
+                            <Button Style="{StaticResource GhostButtonStyle}"
+                                    Width="26"
+                                    Height="26"
+                                    Padding="0"
+                                    ToolTip="Clear search (Esc)"
+                                    Visibility="{Binding GlobalSearchQuery, Converter={StaticResource NullToVis}}"
+                                    Command="{Binding ClearSearchCommand}">
+                                <controls:LucideIcon IconKey="Icon.X" IconSize="13" StrokeBrush="{StaticResource TextSecondaryBrush}" />
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+
+                    <Button x:Name="SearchFilterButton"
+                            Style="{StaticResource SecondaryButtonStyle}"
+                            Height="40"
+                            Margin="10,0,0,0"
+                            Padding="12,0"
+                            ToolTip="Filter search results"
+                            Click="OnFilterClick">
+                        <StackPanel Orientation="Horizontal">
+                            <controls:LucideIcon IconKey="Icon.Sliders" IconSize="15" StrokeBrush="{StaticResource TextSecondaryBrush}" />
+                            <TextBlock Text="Filter" Margin="8,0,0,0" VerticalAlignment="Center" />
+                            <Border Visibility="{Binding HasActiveSearchFilters, Converter={StaticResource BoolToVis}}"
+                                    Margin="8,0,0,0"
+                                    MinWidth="18"
+                                    Height="18"
+                                    Padding="5,0"
+                                    CornerRadius="9"
+                                    Background="{StaticResource AccentBrush}"
+                                    VerticalAlignment="Center">
+                                <TextBlock Text="{Binding ActiveSearchFilterCount}"
+                                           FontSize="10.5"
+                                           FontWeight="SemiBold"
+                                           Foreground="#FFFFFF"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center" />
+                            </Border>
+                        </StackPanel>
+                    </Button>
+
+                    <Popup x:Name="FilterPopup" Placement="Bottom"
+                           PlacementTarget="{Binding ElementName=SearchFilterButton}"
+                           VerticalOffset="6"
+                           StaysOpen="True"
+                           AllowsTransparency="True"
+                           PopupAnimation="Fade"
+                           IsOpen="False">
+                        <Border Width="290"
+                                Background="{StaticResource SidebarBackgroundBrush}"
+                                BorderBrush="{StaticResource BorderHighlightBrush}"
+                                BorderThickness="1"
+                                CornerRadius="10"
+                                Padding="16">
+                            <StackPanel>
+                                <TextBlock Text="Search Filters" Style="{StaticResource CardTitleStyle}" Margin="0,0,0,12" />
+
+                                <TextBlock Text="Category" Style="{StaticResource MutedLabelStyle}" Margin="0,0,0,6" />
+                                <ComboBox Style="{StaticResource KinetixComboBoxStyle}"
+                                          ItemsSource="{Binding CategoryFilterOptions}"
+                                          SelectedItem="{Binding SearchCategoryFilter}"
+                                          Margin="0,0,0,12" />
+
+                                <TextBlock Text="Trust Status" Style="{StaticResource MutedLabelStyle}" Margin="0,0,0,6" />
+                                <ComboBox Style="{StaticResource KinetixComboBoxStyle}"
+                                          ItemsSource="{Binding TrustFilterOptions}"
+                                          SelectedItem="{Binding SearchTrustFilter}"
+                                          Margin="0,0,0,12" />
+
+                                <TextBlock Text="Install Status" Style="{StaticResource MutedLabelStyle}" Margin="0,0,0,6" />
+                                <ComboBox Style="{StaticResource KinetixComboBoxStyle}"
+                                          ItemsSource="{Binding InstallFilterOptions}"
+                                          SelectedItem="{Binding SearchInstallFilter}"
+                                          Margin="0,0,0,16" />
+
+                                <DockPanel>
+                                    <Button DockPanel.Dock="Left"
+                                            Style="{StaticResource GhostButtonStyle}"
+                                            Height="34"
+                                            Content="Reset"
+                                            Command="{Binding ResetSearchFiltersCommand}" />
+                                    <Button DockPanel.Dock="Right"
+                                            HorizontalAlignment="Right"
+                                            Style="{StaticResource PrimaryButtonStyle}"
+                                            Height="34"
+                                            Content="Done"
+                                            Click="OnFilterDoneClick" />
+                                </DockPanel>
+                            </StackPanel>
+                        </Border>
+                    </Popup>
+                </StackPanel>
+            </Border>
+
+            <ContentControl Visibility="{Binding IsPageLoading, Converter={StaticResource InvBoolToVis}}" Grid.Row="1"
+                            Content="{Binding CurrentPageViewModel}"
+                            helpers:MotionBehavior.AnimateEntranceOnChange="{Binding CurrentPageViewModel}"
+                            helpers:MotionBehavior.DurationMs="200"
+                            helpers:MotionBehavior.SlideOffsetY="6" />
+            <controls:SkeletonCards Grid.Row="1" Visibility="{Binding IsPageLoading, Converter={StaticResource BoolToVis}}" />
+            <TextBlock Grid.Row="1" IsHitTestVisible="False" Text="{Binding PageLoadError}" VerticalAlignment="Top" Margin="24" Foreground="{StaticResource WarningBrush}" />
+        </Grid>
+    </Grid>
+</UserControl>

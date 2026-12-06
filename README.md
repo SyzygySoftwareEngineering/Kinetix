@@ -31,9 +31,9 @@ To build the setup program, install [Inno Setup 6](https://jrsoftware.org/isinfo
 - `src/Kinetix.Infrastructure` — local storage and Windows integrations
 - `tests/Kinetix.Tests` — behavior and recovery tests
 - `docs/mockups` — website design concepts; these are images, not implemented pages
+- `docs/ANTIGRAVITY_WEBSITE_PROMPT.md` — website design and implementation brief
 - `installer` and `scripts` — repeatable Windows setup build
 
 ## Current limits
 
 The built-in mods affect Windows settings and should be tested on a machine where changes can be restored. Kinetix records original values and attempts rollback when an operation fails. Abrupt termination and every Windows configuration have not been exhaustively tested.
-```

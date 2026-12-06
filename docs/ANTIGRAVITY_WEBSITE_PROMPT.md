@@ -130,3 +130,39 @@ Add the requested **scroll-down appearing animation** to sections and card group
 ### How to verify the refinement
 
 At 1440×900, verify that the home hero, primary action, and meaningful app visual fit together above the fold. At 390×844, verify that the menu works, the home CTA is visible, the gallery shows a useful first mod quickly, and no text or cards overflow. Test search/filter reset and empty states, forum guide links, account-status navigation, actual installer URL, checksum/version pairing, focus and keyboard navigation, scroll reveals, and reduced-motion behavior. Compare screenshots of all seven pages with the references in `docs/mockups/`, then keep what serves the real product and discard illustrative fiction. If you use Mirofish to simulate visitor reactions, treat it as a source of ideas and validate any proposed change against the real UI and user flow.
+
+## Next milestone: release-ready Kinetix (user request, 6 December 2026)
+
+The user now asks to complete the remaining release-readiness work, not only the website. Work in the existing repository. The website has been revised since the review above: it now has `website/src/components/Reveal.tsx`, a compact `/account` status route, and a pinned `v0.1.0-beta.1` installer and checksum pairing in `website/src/data/release.ts`. Reinspect the latest code before changing it; do not reintroduce the old false account forms, fake loading, or `/latest` installer/checksum mismatch. On 6 December, `dotnet test Kinetix.sln --no-restore` passed all 14 tests and `npm run build` in `website/` passed. Those checks do **not** substitute for a clean-machine test.
+
+### A. Finish and verify the website
+
+- Confirm the current site actually displays the intended scroll reveals on Home, Gallery, Forums/Help, Download, and About. Test normal motion and `prefers-reduced-motion`, keyboard focus on content below the fold, refresh with JavaScript unavailable where practical, and route changes. Fix any invisible or delayed content. Keep hero content visible immediately.
+- Check desktop 1440×900 and mobile 390×844 screenshots of every route. Verify no horizontal overflow, clipped controls, unreadable muted text, or overly tall blocks before the first useful action. Recheck all links, gallery search/filter/sort/empty states, account status, forum guide links, and download flow.
+- Keep `website/src/data/release.ts` tied to one published tag. Verify the actual installer bytes and published `.sha256` asset agree before calling the checksum verified. If a new release is made, update version, date, installer size, URL, release notes, and checksum together. Do not have a fixed digest beside a moving `/latest` download link.
+- Add one real screenshot of the current desktop app when a capture can be obtained; label the interactive website preview as a demo. Keep the product story understandable without reading WPF/Win32/registry terms.
+
+### B. Make desktop update checking real and safe
+
+- The app currently registers `UnconfiguredUpdateFeedProvider` in `src/Kinetix.App/App.xaml.cs`. `UpdateService` in `src/Kinetix.Infrastructure/Services/MockUpdateService.cs` still downloads and applies only a simulated package, and `UpdatesViewModel`/`UpdateRestartViewModel` still use demo wording. Replace the production path with a GitHub Releases feed for `SyzygySoftwareEngineering/Kinetix`; keep the mock provider only for explicit dev/test mode.
+- Use one authoritative app version from build metadata rather than `UpdateService.CurrentAppVersion = "0.1.0-beta"` while the published tag is `v0.1.0-beta.1`. Compare semantic versions correctly, including prerelease precedence. Handle no release, rate limits, offline use, malformed metadata, missing installer, and older releases without showing a false update.
+- An available update should create a clear green update action in the existing app UI and a useful notification. Show release notes, version, file size, and source. Do not silently install or close the app. Preserve the existing style and the user's notification animation language.
+- The safest first production flow is **Check → show verified release → open the exact tagged GitHub release or installer URL for manual installation**. Do not run downloaded executables automatically. If in-app downloading is implemented, stream into a temporary file, require a trusted checksum from the same tagged release, verify SHA-256, reject mismatches, and only then offer a deliberate install action. Remove the simulated restart/success claim from the production path. Never mark the app “up to date” until the installed build actually changes.
+- Add meaningful tests around version comparison, feed parsing, missing or mismatched checksum, offline/error states, and no-update behavior. Keep update UI responsive and cancellable. Document exactly which update steps remain manual.
+
+### C. Test installer and rollback on a clean Windows 10 environment
+
+- Use an isolated, disposable Windows 10 22H2 x64 VM or equivalent clean test machine. If none is available, prepare a reproducible test plan and clearly mark this gate **not run**; do not claim clean-machine validation from the developer PC or unit tests.
+- Install the exact public `v0.1.0-beta.1` installer as a normal user. Check the Start menu shortcut, optional desktop shortcut, uninstaller, first launch, settings location, and whether the app runs without the .NET SDK. Capture installer source/tag, SHA-256, Windows build, and results.
+- For all six built-in mods, record the starting Windows state; install/enable; confirm the visible effect or exact setting change; disable/remove; verify the original state returns. Repeat after app restart. Include failure/denied-operation and interrupted-apply recovery where safely reproducible. Test Safe Mode recovery and uninstall with active mods. Do not use a primary personal Windows installation for destructive scenarios.
+- Record pass/fail evidence in `docs/RELEASE_VALIDATION.md`, including steps, expected and actual results, screenshots or logs where helpful, and any unresolved issues. Fix failures, rerun the affected tests, and only then call the release validated.
+
+### D. Prepare code signing and the next release
+
+- Review the Inno Setup build in `installer/` and `scripts/build-installer.ps1`. Make signing an **optional, documented release step** that signs the app/installer with a real publisher identity when credentials are available, then verifies the signature and artifact hash before upload. Never commit signing keys, certificates, passwords, or tokens. Do not create a self-signed certificate and claim it solves SmartScreen trust.
+- Code signing requires a legitimate signing service/certificate and publisher setup; if those are unavailable, leave the current installer accurately labeled unsigned and document the exact external setup needed. Signing can improve publisher identity but does not guarantee immediate SmartScreen reputation.
+- Automate repeatable build, tests, installer generation, hash generation, and release-asset checks where possible. Do not publish a new public release until the clean-machine gate and artifact verification pass. Keep the website download metadata pinned to that release. Update README and release notes with shipped behavior, manual-update limits, supported Windows target, and known issues.
+
+### Delivery standard
+
+Complete the work that can be done in this workspace, with code and tests, not just another mockup or plan. Be explicit about blocked external steps (for example: no clean VM, signing identity, or publisher credentials). Do not label those as done. Return a short checklist of shipped changes, test results, and remaining gates. Preserve the existing website and app design language; avoid broad rewrites unrelated to release readiness.
